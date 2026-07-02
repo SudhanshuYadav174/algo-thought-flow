@@ -7,6 +7,9 @@ import type { AlgorithmModule } from "@/lib/algorithms/types";
 import { usePlayer } from "@/store/playerStore";
 import { ArrayVisualizer } from "@/components/visualizers/ArrayVisualizer";
 import { GraphVisualizer } from "@/components/visualizers/GraphVisualizer";
+import { LinkedListVisualizer } from "@/components/visualizers/LinkedListVisualizer";
+import { TreeVisualizer } from "@/components/visualizers/TreeVisualizer";
+import { StackVisualizer } from "@/components/visualizers/StackVisualizer";
 import type { GraphInput } from "@/lib/algorithms/bfs";
 import { Controls } from "@/components/algorithm/Controls";
 import { CodePanel } from "@/components/algorithm/CodePanel";
@@ -149,9 +152,15 @@ function AlgorithmPage() {
                 index={index}
                 input={parsedInput as GraphInput}
               />
+            ) : algo.visualizer === "linked-list" ? (
+              <LinkedListVisualizer steps={steps} index={index} />
+            ) : algo.visualizer === "tree" ? (
+              <TreeVisualizer steps={steps} index={index} />
+            ) : algo.visualizer === "stack" ? (
+              <StackVisualizer steps={steps} index={index} />
             ) : (
               <div className="grid h-full place-items-center text-sm text-muted-foreground">
-                Visualizer coming soon.
+                {steps[index]?.explanation ?? "Run the algorithm to see steps."}
               </div>
             )}
           </div>
