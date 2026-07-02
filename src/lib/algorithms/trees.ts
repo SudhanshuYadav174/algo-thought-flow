@@ -179,7 +179,7 @@ function runAVL(input: unknown): AlgoStep[] {
   let idCounter = 1000;
   function insert(n: TreeNodeV | null): TreeNodeV {
     if (!n) return { id: "avl" + idCounter++, value, left: null, right: null };
-    if (value < n.value) n.left = insert(n.left ?? null);
+    if (value < (n.value as number)) n.left = insert(n.left ?? null);
     else n.right = insert(n.right ?? null);
     steps.push({ event: { type: "tree-visit", id: n.id }, explanation: `Recompute height & balance at ${n.value}.`, line: 4, vars: { tree: cloneTree(cloned) } });
     return n;
