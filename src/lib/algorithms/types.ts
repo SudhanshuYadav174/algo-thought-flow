@@ -17,6 +17,17 @@ export type AlgoEvent =
   | { type: "dequeue"; node: string; note?: string }
   | { type: "traverse-edge"; from: string; to: string; note?: string }
   | { type: "update-distance"; node: string; distance: number; note?: string }
+  // Linked list
+  | { type: "ll-highlight"; ids: string[]; note?: string }
+  | { type: "ll-insert"; id: string; note?: string }
+  | { type: "ll-delete"; id: string; note?: string }
+  | { type: "ll-link"; from: string; to: string | null; note?: string }
+  // Tree
+  | { type: "tree-visit"; id: string; note?: string }
+  | { type: "tree-highlight"; ids: string[]; note?: string }
+  // Stack / Queue
+  | { type: "push"; value: unknown; note?: string }
+  | { type: "pop"; value?: unknown; note?: string }
   // Generic
   | { type: "step"; note: string }
   | { type: "return"; value?: unknown; note?: string };
@@ -59,7 +70,24 @@ export interface AlgorithmNotes {
   interview: string[];
 }
 
-export type Visualizer = "array" | "graph" | "linked-list" | "tree";
+export type Visualizer =
+  | "array"
+  | "graph"
+  | "linked-list"
+  | "tree"
+  | "stack"
+  | "generic";
+
+export interface LLNode { id: string; value: number | string }
+export interface TreeNodeV { id: string; value: number | string; left?: TreeNodeV | null; right?: TreeNodeV | null }
+
+export interface WeightedGraphInput {
+  nodes: string[];
+  edges: [string, string, number][];
+  start?: string;
+  end?: string;
+  directed?: boolean;
+}
 
 export interface AlgorithmModule {
   slug: string;
