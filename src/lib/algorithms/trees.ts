@@ -116,7 +116,7 @@ function runBST(input: unknown): AlgoStep[] {
       steps.push({ event: { type: "return", value: true }, explanation: `Return true.`, line: 5 });
       return steps;
     }
-    cur = target < cur.value ? (cur.left ?? null) : (cur.right ?? null);
+    cur = target < (cur.value as number) ? (cur.left ?? null) : (cur.right ?? null);
   }
   steps.push({ event: { type: "not-found" }, explanation: `${target} not present.`, line: 6, vars: { tree: cloneTree(tree) } });
   steps.push({ event: { type: "return", value: false }, explanation: `Return false.`, line: 7 });
