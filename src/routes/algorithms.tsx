@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { motion } from "framer-motion";
-import { ArrowRight, Lock, Search } from "lucide-react";
+import { ArrowRight, BookOpen, Lock, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import { catalog } from "@/lib/algorithms/registry";
 
@@ -88,10 +88,8 @@ function AlgorithmsPage() {
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {cat.entries.map((e) =>
                 e.available ? (
-                  <Link
+                  <div
                     key={e.slug}
-                    to="/algorithm/$slug"
-                    params={{ slug: e.slug }}
                     className="group relative overflow-hidden rounded-2xl glass p-5 transition-transform hover:-translate-y-1"
                   >
                     <div
@@ -107,11 +105,24 @@ function AlgorithmsPage() {
                       </div>
                       <ArrowRight className="h-4 w-4 translate-x-0 text-muted-foreground transition-all group-hover:translate-x-1 group-hover:text-foreground" />
                     </div>
-                    <div className="relative mt-6 inline-flex items-center gap-1 rounded-full bg-white/5 px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
-                      <span className="h-1.5 w-1.5 rounded-full" style={{ background: "var(--color-success)" }} />
-                      Available
+                    <div className="relative mt-5 flex items-center gap-2">
+                      <Link
+                        to="/theory/$slug"
+                        params={{ slug: e.slug }}
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/15"
+                      >
+                        <BookOpen className="h-3.5 w-3.5" /> Theory
+                      </Link>
+                      <Link
+                        to="/algorithm/$slug"
+                        params={{ slug: e.slug }}
+                        className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium text-white"
+                        style={{ background: "var(--gradient-primary)" }}
+                      >
+                        Live tutorial
+                      </Link>
                     </div>
-                  </Link>
+                  </div>
                 ) : (
                   <div
                     key={e.slug}
