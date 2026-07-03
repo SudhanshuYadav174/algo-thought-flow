@@ -47,7 +47,7 @@ export function CodePanel({ code, activeLine }: Props) {
               }}
             >
               <span className="w-6 shrink-0 select-none text-right text-muted-foreground/60">{n}</span>
-              <span className="whitespace-pre">{line || " "}</span>
+              <span className="min-w-0 flex-1 whitespace-pre-wrap break-words">{line || " "}</span>
             </div>
           );
         })}
