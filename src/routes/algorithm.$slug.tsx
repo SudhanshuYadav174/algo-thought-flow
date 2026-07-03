@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, BookOpen, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { algorithmsBySlug } from "@/lib/algorithms/registry";
 import type { AlgorithmModule } from "@/lib/algorithms/types";
@@ -110,6 +110,13 @@ function AlgorithmPage() {
           </h1>
           <p className="mt-1 max-w-2xl text-muted-foreground">{algo.tagline}</p>
         </div>
+        <Link
+          to="/theory/$slug"
+          params={{ slug: algo.slug }}
+          className="inline-flex items-center gap-2 rounded-lg glass px-3 py-2 text-sm font-medium hover:bg-white/10"
+        >
+          <BookOpen className="h-4 w-4" /> Read theory
+        </Link>
       </motion.div>
 
       {/* Input */}
