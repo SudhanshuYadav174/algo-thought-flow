@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { Sparkles } from "lucide-react";
+﻿import { Link } from "@tanstack/react-router";
+import { Sparkles, Bot } from "lucide-react";
 
 export function Navbar() {
   return (
@@ -20,21 +20,27 @@ export function Navbar() {
           <Link to="/" className="hover:text-foreground transition-colors">Home</Link>
           <Link to="/algorithms" className="hover:text-foreground transition-colors">Algorithms</Link>
           <Link to="/theory" className="hover:text-foreground transition-colors">Theory</Link>
-          <a
-            href="https://github.com"
-            target="_blank"
-            rel="noreferrer"
-            className="hover:text-foreground transition-colors"
+          <Link
+            to="/solve"
+            className="relative flex items-center gap-1.5 font-medium text-foreground transition-colors"
           >
-            GitHub
-          </a>
+            <Bot className="h-3.5 w-3.5" />
+            Solve
+            <span
+              className="absolute -right-5 -top-2 rounded-full px-1 py-0.5 text-[9px] font-bold text-white leading-none"
+              style={{ background: "var(--gradient-primary)" }}
+            >
+              AI
+            </span>
+          </Link>
         </nav>
         <Link
-          to="/algorithms"
-          className="rounded-lg px-4 py-2 text-sm font-medium text-white transition-transform hover:scale-[1.03]"
+          to="/solve"
+          className="rounded-lg px-4 py-2 text-sm font-medium text-white transition-transform hover:scale-[1.03] flex items-center gap-1.5"
           style={{ background: "var(--gradient-primary)", boxShadow: "var(--shadow-glow)" }}
         >
-          Start Learning
+          <Bot className="h-4 w-4" />
+          Ask AlgoBot
         </Link>
       </div>
     </header>

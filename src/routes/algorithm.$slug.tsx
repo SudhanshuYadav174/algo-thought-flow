@@ -1,4 +1,4 @@
-import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+﻿import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, BookOpen, RefreshCw } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -17,9 +17,8 @@ import { DryRunPanel } from "@/components/algorithm/DryRunPanel";
 
 export const Route = createFileRoute("/algorithm/$slug")({
   loader: ({ params }) => {
-    const algo = algorithmsBySlug[params.slug];
-    if (!algo) throw notFound();
-    return { algo };
+    if (!algorithmsBySlug[params.slug]) throw notFound();
+    return { slug: params.slug };
   },
   head: ({ params }) => {
     const algo = algorithmsBySlug[params.slug];
@@ -27,9 +26,9 @@ export const Route = createFileRoute("/algorithm/$slug")({
     const desc = algo?.tagline ?? "Interactive DSA visualization.";
     return {
       meta: [
-        { title: `${name} — AlgoVision` },
+        { title: `${name} â€” AlgoVision` },
         { name: "description", content: desc },
-        { property: "og:title", content: `${name} — AlgoVision` },
+        { property: "og:title", content: `${name} â€” AlgoVision` },
         { property: "og:description", content: desc },
       ],
     };
@@ -38,7 +37,9 @@ export const Route = createFileRoute("/algorithm/$slug")({
 });
 
 function AlgorithmPage() {
-  const { algo } = Route.useLoaderData() as { algo: AlgorithmModule };
+  const { slug } = Route.useParams();
+  const algo = algorithmsBySlug[slug] as AlgorithmModule;
+  if (!algo) return null;
   const [rawInput, setRawInput] = useState(algo.defaultInput);
   const [inputError, setInputError] = useState<string | null>(null);
   const [parsedInput, setParsedInput] = useState<unknown>(() => algo.parseInput(algo.defaultInput));

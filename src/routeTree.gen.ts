@@ -10,14 +10,21 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TheoryRouteImport } from './routes/theory'
+import { Route as SolveRouteImport } from './routes/solve'
 import { Route as AlgorithmsRouteImport } from './routes/algorithms'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as TheoryIndexRouteImport } from './routes/theory.index'
 import { Route as TheorySlugRouteImport } from './routes/theory.$slug'
 import { Route as AlgorithmSlugRouteImport } from './routes/algorithm.$slug'
 
 const TheoryRoute = TheoryRouteImport.update({
   id: '/theory',
   path: '/theory',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SolveRoute = SolveRouteImport.update({
+  id: '/solve',
+  path: '/solve',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AlgorithmsRoute = AlgorithmsRouteImport.update({
@@ -29,6 +36,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const TheoryIndexRoute = TheoryIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => TheoryRoute,
 } as any)
 const TheorySlugRoute = TheorySlugRouteImport.update({
   id: '/$slug',
@@ -44,47 +56,63 @@ const AlgorithmSlugRoute = AlgorithmSlugRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/algorithms': typeof AlgorithmsRoute
+  '/solve': typeof SolveRoute
   '/theory': typeof TheoryRouteWithChildren
   '/algorithm/$slug': typeof AlgorithmSlugRoute
   '/theory/$slug': typeof TheorySlugRoute
+  '/theory/': typeof TheoryIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/algorithms': typeof AlgorithmsRoute
-  '/theory': typeof TheoryRouteWithChildren
+  '/solve': typeof SolveRoute
   '/algorithm/$slug': typeof AlgorithmSlugRoute
   '/theory/$slug': typeof TheorySlugRoute
+  '/theory': typeof TheoryIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/algorithms': typeof AlgorithmsRoute
+  '/solve': typeof SolveRoute
   '/theory': typeof TheoryRouteWithChildren
   '/algorithm/$slug': typeof AlgorithmSlugRoute
   '/theory/$slug': typeof TheorySlugRoute
+  '/theory/': typeof TheoryIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/algorithms'
+    | '/solve'
     | '/theory'
     | '/algorithm/$slug'
     | '/theory/$slug'
+    | '/theory/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/algorithms' | '/theory' | '/algorithm/$slug' | '/theory/$slug'
+  to:
+    | '/'
+    | '/algorithms'
+    | '/solve'
+    | '/algorithm/$slug'
+    | '/theory/$slug'
+    | '/theory'
   id:
     | '__root__'
     | '/'
     | '/algorithms'
+    | '/solve'
     | '/theory'
     | '/algorithm/$slug'
     | '/theory/$slug'
+    | '/theory/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AlgorithmsRoute: typeof AlgorithmsRoute
+  SolveRoute: typeof SolveRoute
   TheoryRoute: typeof TheoryRouteWithChildren
   AlgorithmSlugRoute: typeof AlgorithmSlugRoute
 }
@@ -96,6 +124,13 @@ declare module '@tanstack/react-router' {
       path: '/theory'
       fullPath: '/theory'
       preLoaderRoute: typeof TheoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/solve': {
+      id: '/solve'
+      path: '/solve'
+      fullPath: '/solve'
+      preLoaderRoute: typeof SolveRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/algorithms': {
@@ -111,6 +146,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/theory/': {
+      id: '/theory/'
+      path: '/'
+      fullPath: '/theory/'
+      preLoaderRoute: typeof TheoryIndexRouteImport
+      parentRoute: typeof TheoryRoute
     }
     '/theory/$slug': {
       id: '/theory/$slug'
@@ -131,10 +173,12 @@ declare module '@tanstack/react-router' {
 
 interface TheoryRouteChildren {
   TheorySlugRoute: typeof TheorySlugRoute
+  TheoryIndexRoute: typeof TheoryIndexRoute
 }
 
 const TheoryRouteChildren: TheoryRouteChildren = {
   TheorySlugRoute: TheorySlugRoute,
+  TheoryIndexRoute: TheoryIndexRoute,
 }
 
 const TheoryRouteWithChildren =
@@ -143,9 +187,20 @@ const TheoryRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AlgorithmsRoute: AlgorithmsRoute,
+  SolveRoute: SolveRoute,
   TheoryRoute: TheoryRouteWithChildren,
   AlgorithmSlugRoute: AlgorithmSlugRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
