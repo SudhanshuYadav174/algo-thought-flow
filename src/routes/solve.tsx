@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bot, Send, User, Sparkles, Code2, Zap, RotateCcw, ChevronDown, ChevronUp, Copy, Check } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 
-const OPENROUTER_API_KEY = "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";
+const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
 const MODEL = "deepseek/deepseek-r1-0528";
 
 const SYSTEM_PROMPT = `You are AlgoBot, an expert DSA (Data Structures & Algorithms) assistant embedded in AlgoVision — an interactive algorithm learning platform.
