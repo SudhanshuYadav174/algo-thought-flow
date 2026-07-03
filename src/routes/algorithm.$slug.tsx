@@ -143,7 +143,7 @@ function AlgorithmPage() {
       {/* Main 3-column layout */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="h-[420px] rounded-2xl glass p-5 md:h-[500px]">
+          <div className="h-[300px] rounded-2xl glass p-3 sm:p-5 md:h-[500px]">
             {algo.visualizer === "array" ? (
               <ArrayVisualizer
                 steps={steps}
@@ -170,12 +170,12 @@ function AlgorithmPage() {
           </div>
         </div>
         <div className="lg:col-span-3">
-          <div className="h-[420px] md:h-[500px]">
+          <div className="h-[360px] md:h-[500px]">
             <DryRunPanel step={step} index={index} />
           </div>
         </div>
         <div className="lg:col-span-3">
-          <div className="h-[420px] md:h-[500px]">
+          <div className="h-[360px] md:h-[500px]">
             <CodePanel code={algo.code} activeLine={step?.line} />
           </div>
         </div>
