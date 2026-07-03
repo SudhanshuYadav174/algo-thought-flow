@@ -2,7 +2,8 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { motion } from "framer-motion";
 import { ArrowLeft, PlayCircle, BookOpen } from "lucide-react";
 import { algorithmsBySlug } from "@/lib/algorithms/registry";
-import type { AlgorithmModule } from "@/lib/algorithms/types";
+import type { AlgorithmModule, AlgoStep } from "@/lib/algorithms/types";
+import { useMemo } from "react";
 
 export const Route = createFileRoute("/theory/$slug")({
   loader: ({ params }) => {
@@ -30,6 +31,15 @@ function TheoryPage() {
   const { algo } = Route.useLoaderData() as { algo: AlgorithmModule };
   const n = algo.notes;
   const c = algo.complexity;
+
+  const dryRun = useMemo(() => {
+    try {
+      const input = algo.parseInput(algo.defaultInput);
+      return algo.run(input);
+    } catch {
+      return [] as AlgoStep[];
+    }
+  }, [algo]);
 
   return (
     <article className="mx-auto max-w-3xl px-4 pb-24 pt-8">
@@ -106,6 +116,48 @@ function TheoryPage() {
           </p>
         </Section>
 
+        {dryRun.length > 0 && (
+          <Section title="Step-by-step dry run">
+            <p className="mb-3 text-sm text-muted-foreground">
+              Running on default input: <code className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-xs">{algo.defaultInput}</code>
+            </p>
+            <ol className="space-y-2">
+              {dryRun.map((s, i) => (
+                <li
+                  key={i}
+                  className="rounded-lg border border-white/5 bg-white/[0.03] p-3 text-sm"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="mt-0.5 inline-flex h-6 w-8 shrink-0 items-center justify-center rounded-md bg-white/10 font-mono text-[11px] text-muted-foreground">
+                      {i + 1}
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <div className="leading-relaxed">{s.explanation}</div>
+                      {s.vars && Object.keys(s.vars).length > 0 && (
+                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                          {Object.entries(s.vars).map(([k, v]) => (
+                            <span
+                              key={k}
+                              className="rounded-md bg-black/40 px-1.5 py-0.5 font-mono text-[11px] text-[color:var(--color-neon-blue)]"
+                            >
+                              {k} = {formatVar(v)}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                      {s.line != null && (
+                        <div className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                          code line {s.line} · {s.event.type}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </Section>
+        )}
+
         <div className="rounded-2xl glass p-5">
           <div className="flex items-center gap-2 text-sm font-semibold">
             <BookOpen className="h-4 w-4" /> Ready to see it in action?
@@ -125,6 +177,17 @@ function TheoryPage() {
       </div>
     </article>
   );
+}
+
+function formatVar(v: unknown): string {
+  if (v == null) return String(v);
+  if (typeof v === "number" || typeof v === "string" || typeof v === "boolean") return String(v);
+  try {
+    const s = JSON.stringify(v);
+    return s.length > 80 ? s.slice(0, 77) + "…" : s;
+  } catch {
+    return "[object]";
+  }
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
