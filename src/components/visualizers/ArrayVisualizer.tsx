@@ -5,11 +5,21 @@ import type { AlgoStep } from "@/lib/algorithms/types";
 interface Props {
   steps: AlgoStep[];
   index: number;
+  fallbackArr?: number[];
 }
 
-export function ArrayVisualizer({ steps, index }: Props) {
+export function ArrayVisualizer({ steps, index, fallbackArr }: Props) {
   const current = steps[index];
-  const arr = (current?.vars?.arr as number[] | undefined) ?? [];
+  // Prefer arr from current step; walk back to the most recent step that has it;
+  // finally fall back to the parsed input array.
+  let arr = (current?.vars?.arr as number[] | undefined);
+  if (!arr) {
+    for (let k = index - 1; k >= 0; k--) {
+      const v = steps[k]?.vars?.arr as number[] | undefined;
+      if (v) { arr = v; break; }
+    }
+  }
+  if (!arr) arr = fallbackArr ?? [];
 
   // Aggregate state up to current step.
   const { sorted, pointers, found } = useMemo(() => {
