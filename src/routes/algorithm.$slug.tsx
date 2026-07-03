@@ -145,7 +145,11 @@ function AlgorithmPage() {
         <div className="lg:col-span-6">
           <div className="h-[420px] rounded-2xl glass p-5 md:h-[500px]">
             {algo.visualizer === "array" ? (
-              <ArrayVisualizer steps={steps} index={index} />
+              <ArrayVisualizer
+                steps={steps}
+                index={index}
+                fallbackArr={(parsedInput as { arr?: number[] })?.arr}
+              />
             ) : algo.visualizer === "graph" ? (
               <GraphVisualizer
                 steps={steps}
