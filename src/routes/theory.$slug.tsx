@@ -1,6 +1,6 @@
-﻿import { createFileRoute, Link, notFound, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound, useParams } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, PlayCircle, BookOpen, ChevronDown, ChevronUp, Code2, Lightbulb, Zap, AlertTriangle, CheckCircle, XCircle, Briefcase } from "lucide-react";
+import { ArrowLeft, PlayCircle, BookOpen, ChevronDown, ChevronUp, Code2, Lightbulb, Zap, AlertTriangle, CheckCircle, XCircle, Briefcase, Target, ExternalLink } from "lucide-react";
 import { algorithmsBySlug } from "@/lib/algorithms/registry";
 import type { AlgorithmModule, AlgoStep } from "@/lib/algorithms/types";
 import { useMemo, useState } from "react";
@@ -135,6 +135,20 @@ function TheoryPage() {
           </TheorySection>
         )}
 
+        {n.recognitionClues?.length > 0 && (
+          <TheorySection icon={<Target className="h-5 w-5" />} title="How to recognise it" color="var(--color-neon-purple)" delay={0.32}>
+            <p className="mb-3 text-sm text-muted-foreground">Spot these signals in a problem — this pattern is probably the right tool:</p>
+            <ul className="space-y-2">
+              {n.recognitionClues.map((clue, i) => (
+                <li key={i} className="flex items-start gap-2 rounded-lg bg-white/[0.03] border border-white/5 px-3 py-2 text-[14px] leading-relaxed">
+                  <span className="mt-[5px] inline-block h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: "var(--color-neon-purple)" }} />
+                  <span>{clue}</span>
+                </li>
+              ))}
+            </ul>
+          </TheorySection>
+        )}
+
         {n.interview?.length > 0 && (
           <TheorySection icon={<Briefcase className="h-5 w-5" />} title="Interview questions" color="var(--color-neon-purple)" delay={0.35}>
             <ul className="space-y-2">
@@ -144,6 +158,37 @@ function TheoryPage() {
                   {q}
                 </li>
               ))}
+            </ul>
+          </TheorySection>
+        )}
+
+        {n.practiceProblems?.length > 0 && (
+          <TheorySection icon={<ExternalLink className="h-5 w-5" />} title="Practice problems" color="var(--color-success)" delay={0.38}>
+            <p className="mb-3 text-sm text-muted-foreground">Curated LeetCode problems that use this pattern — solve them in order:</p>
+            <ul className="space-y-2">
+              {n.practiceProblems.map((p, i) => {
+                const diffColor =
+                  p.difficulty === "Easy" ? "var(--color-success)" :
+                  p.difficulty === "Medium" ? "#f59e0b" :
+                  "var(--color-destructive)";
+                return (
+                  <li key={i}>
+                    <a
+                      href={`https://leetcode.com/problems/${p.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}/`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-3 rounded-xl bg-white/[0.03] border border-white/5 px-4 py-3 text-[14px] hover:bg-white/10 transition-colors group"
+                    >
+                      <span className="font-mono text-xs text-muted-foreground w-8 shrink-0">#{p.number}</span>
+                      <span className="flex-1 group-hover:text-foreground transition-colors">{p.name}</span>
+                      <span className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium" style={{ color: diffColor, background: `color-mix(in srgb, ${diffColor} 15%, transparent)` }}>
+                        {p.difficulty}
+                      </span>
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </a>
+                  </li>
+                );
+              })}
             </ul>
           </TheorySection>
         )}

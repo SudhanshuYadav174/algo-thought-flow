@@ -42,6 +42,20 @@ export const dp: AlgorithmModule = {
     applications: ["Fibonacci, LIS, LCS, Knapsack, edit distance, matrix chain, coin change"],
     mistakes: ["Wrong base cases", "Iterating in the wrong direction", "Forgetting to memoize"],
     interview: ["Recognize DP structure.", "Top-down vs bottom-up.", "Space-optimize the DP array."],
+    recognitionClues: [
+      "Problem asks for max/min/count of ways",
+      "Overlapping subproblems — same smaller input computed repeatedly",
+      "Optimal substructure — optimal solution built from optimal subsolutions",
+      "Keywords: 'number of ways', 'minimum cost', 'maximum profit', 'longest', 'how many'",
+      "Brute-force is exponential and has repeated work",
+    ],
+    practiceProblems: [
+      { name: "Climbing Stairs", number: 70, difficulty: "Easy" },
+      { name: "House Robber", number: 198, difficulty: "Medium" },
+      { name: "Coin Change", number: 322, difficulty: "Medium" },
+      { name: "Longest Increasing Subsequence", number: 300, difficulty: "Medium" },
+      { name: "Edit Distance", number: 72, difficulty: "Hard" },
+    ],
   },
 };
 
@@ -96,6 +110,20 @@ export const greedy: AlgorithmModule = {
     applications: ["Activity selection, Huffman coding, coin change (canonical), MST"],
     mistakes: ["Applying greedy where DP is required", "Wrong sort key"],
     interview: ["Prove greedy correctness via exchange argument.", "When does greedy fail for coin change?"],
+    recognitionClues: [
+      "Making a locally optimal choice at every step leads to global optimum",
+      "Keywords: 'minimum number of', 'maximum number of', 'earliest', 'least'",
+      "Problem has greedy-choice property + optimal substructure",
+      "Sorting by one attribute and sweeping works",
+      "Scheduling / interval problems asking for max non-overlapping activities",
+    ],
+    practiceProblems: [
+      { name: "Assign Cookies", number: 455, difficulty: "Easy" },
+      { name: "Jump Game", number: 55, difficulty: "Medium" },
+      { name: "Gas Station", number: 134, difficulty: "Medium" },
+      { name: "Task Scheduler", number: 621, difficulty: "Medium" },
+      { name: "IPO", number: 502, difficulty: "Hard" },
+    ],
   },
 };
 
@@ -161,6 +189,20 @@ export const backtracking: AlgorithmModule = {
     applications: ["N-Queens, Sudoku, permutations & combinations, subset sum, graph coloring"],
     mistakes: ["Not undoing state after recursion", "Missing pruning conditions"],
     interview: ["Permutations without duplicates.", "Word Search on a grid.", "Combination Sum."],
+    recognitionClues: [
+      "Problem asks to find ALL solutions / enumerate possibilities",
+      "Keywords: 'all permutations', 'all subsets', 'all combinations', 'generate all'",
+      "Constraint satisfaction — place items with rules (Sudoku, N-Queens)",
+      "Each choice branches into sub-choices and some branches must be pruned",
+      "Brute force is viable but needs early termination",
+    ],
+    practiceProblems: [
+      { name: "Subsets", number: 78, difficulty: "Medium" },
+      { name: "Permutations", number: 46, difficulty: "Medium" },
+      { name: "Combination Sum", number: 39, difficulty: "Medium" },
+      { name: "Word Search", number: 79, difficulty: "Medium" },
+      { name: "N-Queens", number: 51, difficulty: "Hard" },
+    ],
   },
 };
 
@@ -208,6 +250,18 @@ export const recursion: AlgorithmModule = {
     applications: ["Divide and conquer, tree/graph traversals, DP top-down"],
     mistakes: ["Missing base case → infinite recursion", "Forgetting to combine subresults"],
     interview: ["Convert recursion to iteration.", "Tail-recursion optimization."],
+    recognitionClues: [
+      "Problem naturally defined in terms of a smaller version of itself",
+      "Tree or graph traversal questions",
+      "Divide-and-conquer structure is obvious",
+      "You need to compute something at each level of a hierarchy",
+    ],
+    practiceProblems: [
+      { name: "Reverse Linked List", number: 206, difficulty: "Easy" },
+      { name: "Merge Two Sorted Lists", number: 21, difficulty: "Easy" },
+      { name: "Maximum Depth of Binary Tree", number: 104, difficulty: "Easy" },
+      { name: "Merge Sort (Sort an Array)", number: 912, difficulty: "Medium" },
+    ],
   },
 };
 
@@ -258,15 +312,15 @@ export const slidingWindow: AlgorithmModule = {
         best = max(best, s)
     return best`,
     cpp: `int maxSum(vector<int>& a, int k) {
-  int s = 0; for (int i = 0; i < k; ++i) s += a[i];
+  int s = 0; for (let i = 0; i < k; ++i) s += a[i];
   int best = s;
-  for (int i = k; i < (int)a.size(); ++i) { s += a[i] - a[i - k]; best = max(best, s); }
+  for (let i = k; i < (int)a.size(); ++i) { s += a[i] - a[i - k]; best = max(best, s); }
   return best;
 }`,
     java: `int maxSum(int[] a, int k) {
-  int s = 0; for (int i = 0; i < k; i++) s += a[i];
+  int s = 0; for (let i = 0; i < k; i++) s += a[i];
   int best = s;
-  for (int i = k; i < a.length; i++) { s += a[i] - a[i - k]; best = Math.max(best, s); }
+  for (let i = k; i < a.length; i++) { s += a[i] - a[i - k]; best = Math.max(best, s); }
   return best;
 }`,
   },
@@ -278,6 +332,20 @@ export const slidingWindow: AlgorithmModule = {
     applications: ["Fixed and variable window sums, longest substring without repeat, min-window substring"],
     mistakes: ["Off-by-one on window bounds", "Not shrinking a variable window correctly"],
     interview: ["Longest substring K distinct chars.", "Sliding window maximum (monotonic deque)."],
+    recognitionClues: [
+      "Keywords: 'longest', 'shortest', 'maximum', 'minimum', 'subarray', 'substring'",
+      "'At most K', 'Exactly K', 'contiguous' appear in the problem",
+      "Brute force is O(n²) with nested loops over ranges",
+      "Can you reuse previous window's answer instead of starting from scratch?",
+      "Fixed or variable-size contiguous sub-sequence question",
+    ],
+    practiceProblems: [
+      { name: "Maximum Average Subarray I", number: 643, difficulty: "Easy" },
+      { name: "Longest Substring Without Repeating Characters", number: 3, difficulty: "Medium" },
+      { name: "Longest Repeating Character Replacement", number: 424, difficulty: "Medium" },
+      { name: "Find All Anagrams in a String", number: 438, difficulty: "Medium" },
+      { name: "Minimum Window Substring", number: 76, difficulty: "Hard" },
+    ],
   },
 };
 
@@ -357,6 +425,21 @@ export const twoPointer: AlgorithmModule = {
     applications: ["3Sum, container with most water, remove duplicates in-place, palindrome check"],
     mistakes: ["Moving both pointers at once", "Wrong invariant direction"],
     interview: ["3Sum, 3Sum Closest.", "Trapping Rain Water two-pointer."],
+    recognitionClues: [
+      "Array is sorted (or can be sorted)",
+      "Looking for a pair or triplet with a target sum",
+      "Need O(1) extra space",
+      "Working from both ends simultaneously",
+      "Remove duplicates, reverse, or palindrome check",
+      "Nested O(n²) loop can be reduced by smarter pointer movement",
+    ],
+    practiceProblems: [
+      { name: "Valid Palindrome", number: 125, difficulty: "Easy" },
+      { name: "Remove Duplicates from Sorted Array", number: 26, difficulty: "Easy" },
+      { name: "Container With Most Water", number: 11, difficulty: "Medium" },
+      { name: "Two Sum II", number: 167, difficulty: "Medium" },
+      { name: "Trapping Rain Water", number: 42, difficulty: "Hard" },
+    ],
   },
 };
 
@@ -426,5 +509,19 @@ export const bsAnswer: AlgorithmModule = {
     applications: ["Min/Max capacity, Aggressive Cows, Painter's Partition, Median of arrays"],
     mistakes: ["Wrong initial range", "Non-monotone check"],
     interview: ["Prove monotonicity.", "Choose lo/hi bounds correctly."],
+    recognitionClues: [
+      "Keywords: 'minimize the maximum', 'maximize the minimum', 'minimum speed', 'minimum capacity'",
+      "The answer lies in a continuous numeric range",
+      "Can you ask 'Is X a valid answer?' as a Yes/No question?",
+      "YES/NO answers are monotone (all YES then all NO, or vice versa)",
+      "Brute force tries every possible answer value linearly",
+    ],
+    practiceProblems: [
+      { name: "Guess Number Higher or Lower", number: 374, difficulty: "Easy" },
+      { name: "Koko Eating Bananas", number: 875, difficulty: "Medium" },
+      { name: "Capacity To Ship Packages Within D Days", number: 1011, difficulty: "Medium" },
+      { name: "Find the Smallest Divisor", number: 1283, difficulty: "Medium" },
+      { name: "Split Array Largest Sum", number: 410, difficulty: "Hard" },
+    ],
   },
 };

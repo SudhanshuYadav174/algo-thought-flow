@@ -68,6 +68,10 @@ export interface AlgorithmNotes {
   applications: string[];
   mistakes: string[];
   interview: string[];
+  /** Keywords / signals that hint this pattern is needed (shown as "How to recognise it" on theory page). */
+  recognitionClues?: string[];
+  /** Curated LeetCode problems that exercise this algorithm. */
+  practiceProblems?: { name: string; number: number; difficulty: "Easy" | "Medium" | "Hard" }[];
 }
 
 export type Visualizer =
