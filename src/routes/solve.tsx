@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Bot, Send, User, Sparkles, Code2, Zap, RotateCcw, ChevronDown, ChevronUp, Copy, Check } from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
 
-const OPENROUTER_API_KEY = import.meta.env.VITE_OPENROUTER_API_KEY;
-const MODEL = "deepseek/deepseek-r1-0528";
+const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
+const MODEL = "llama-3.3-70b-versatile";
 
 const SYSTEM_PROMPT = `You are AlgoBot, an expert DSA (Data Structures & Algorithms) assistant embedded in AlgoVision — an interactive algorithm learning platform.
 
@@ -139,54 +139,74 @@ What would you like to solve today?`,
     setLoading(true);
     setError(null);
 
-    try {
-      const history = messages
-        .filter((m) => m.id !== "welcome")
-        .map((m) => ({ role: m.role, content: m.content }));
+    const history = messages
+      .filter((m) => m.id !== "welcome")
+      .map((m) => ({ role: m.role, content: m.content }));
 
-      const res = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${OPENROUTER_API_KEY}`,
-          "HTTP-Referer": window.location.origin,
-          "X-Title": "AlgoVision",
-        },
-        body: JSON.stringify({
-          model: MODEL,
-          messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            ...history,
-            { role: "user", content: trimmed },
-          ],
-          temperature: 0.3,
-          max_tokens: 4096,
-        }),
-      });
+    const body = JSON.stringify({
+      model: MODEL,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT },
+        ...history,
+        { role: "user", content: trimmed },
+      ],
+      max_tokens: 4096,
+    });
 
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData?.error?.message ?? `API error ${res.status}`);
+    const MAX_RETRIES = 4;
+    let attempt = 0;
+
+    while (attempt <= MAX_RETRIES) {
+      try {
+        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${GROQ_API_KEY}`,
+          },
+          body,
+        });
+
+        if (res.status === 429 && attempt < MAX_RETRIES) {
+          // Rate limited — wait with exponential back-off then retry
+          const delay = Math.pow(2, attempt) * 1000; // 1s, 2s, 4s, 8s
+          attempt++;
+          setError(`Rate limited — retrying in ${delay / 1000}s (attempt ${attempt}/${MAX_RETRIES})…`);
+          await new Promise((r) => setTimeout(r, delay));
+          setError(null);
+          continue;
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          const msg = errData?.error?.message ?? errData?.message ?? JSON.stringify(errData);
+          throw new Error(`API ${res.status}: ${msg}`);
+        }
+
+        const data = await res.json();
+        const content = data.choices?.[0]?.message?.content ?? "No response received.";
+
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: Date.now().toString() + "_ai",
+            role: "assistant",
+            content,
+            timestamp: new Date(),
+          },
+        ]);
+        break; // success — exit loop
+      } catch (e) {
+        if (attempt >= MAX_RETRIES) {
+          setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+        }
+        break;
       }
-
-      const data = await res.json();
-      const content = data.choices?.[0]?.message?.content ?? "No response received.";
-
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: Date.now().toString() + "_ai",
-          role: "assistant",
-          content,
-          timestamp: new Date(),
-        },
-      ]);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
-    } finally {
-      setLoading(false);
     }
+
+    setLoading(false);
   }, [messages, loading]);
+
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -232,7 +252,7 @@ What would you like to solve today?`,
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-success)] animate-pulse" />
-            DeepSeek R1
+            Llama 3.3 70B
           </span>
           <button
             onClick={clearChat}
@@ -312,7 +332,7 @@ What would you like to solve today?`,
           </button>
         </div>
         <p className="mt-1.5 text-[10px] text-muted-foreground/50">
-          Powered by DeepSeek R1 via OpenRouter · Enter to send · Shift+Enter for new line
+          Powered by Llama 3.3 70B via Groq · Enter to send · Shift+Enter for new line
         </p>
       </motion.div>
     </div>
