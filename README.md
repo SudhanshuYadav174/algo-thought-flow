@@ -19,7 +19,7 @@ Each algorithm comes with a dedicated theory page featuring:
 - **Interview Prep**: Common edge cases and interview questions.
 
 ### 3. AlgoBot AI Solver (`/solve`)
-An integrated AI chatbot powered by DeepSeek R1 that acts as your personal DSA tutor.
+An integrated AI chatbot powered by GPT-OSS 20B that acts as your personal DSA tutor.
 - Ask any LeetCode question or DSA concept.
 - Get a structured breakdown: Problem Analysis, Algorithm Choice, Step-by-Step Logic, and Dry Run.
 - Get solutions in **Python, C++, Java, and JavaScript**.
@@ -31,7 +31,7 @@ An integrated AI chatbot powered by DeepSeek R1 that acts as your personal DSA t
 - **Routing**: TanStack Router (File-based Routing & SSR support)
 - **Styling**: Tailwind CSS (v4), Framer Motion for animations
 - **Icons**: Lucide React
-- **AI Integration**: OpenRouter API (DeepSeek R1)
+- **AI Integration**: Groq API (GPT-OSS 20B)
 
 ## 📦 Getting Started
 
@@ -58,7 +58,6 @@ An integrated AI chatbot powered by DeepSeek R1 that acts as your personal DSA t
 4. Open `http://localhost:8080` (or whichever port Vite uses) in your browser.
 
 ## 🤖 Configuring AlgoBot (AI Solver)
-The AlgoBot `/solve` page requires an OpenRouter API key. The key is currently configured in `src/routes/solve.tsx`. To use your own model or key, update the `OPENROUTER_API_KEY` and `MODEL` constants in that file.
+The solver sends recent turns to the TanStack Start route `POST /api/chat`. Only the server calls Groq. Optionally set `GROQ_MODEL` to override `openai/gpt-oss-20b`. Set `GROQ_API_KEY` in the server environment and restart. On Render use Environment and select Save and deploy. For local development export the variable in the shell running Vite. Keep keys out of source control and client-facing Vite variables. Rotate any key previously included in a client build.
 
----
-*Built to make algorithms intuitive and easy to understand.*
+The server accepts a maximum of 8,000 characters per question, five prior exchanges and 24,000 characters total. Single-process limits reset on restart and allow six requests per client and 30 total per rolling minute. The client bucket uses the rightmost forwarded address on Render and a shared bucket elsewhere. Use a shared limiter and authenticated quotas before scaling. Run the handler tests with Node 24 using `node --test tests/chat.test.mjs`.

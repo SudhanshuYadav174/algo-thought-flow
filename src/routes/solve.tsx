@@ -1,65 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { motion, AnimatePresence } from "framer-motion";
-import { Bot, Send, User, Sparkles, Code2, Zap, RotateCcw, ChevronDown, ChevronUp, Copy, Check } from "lucide-react";
+import {
+  Bot,
+  Send,
+  User,
+  Sparkles,
+  Code2,
+  Zap,
+  RotateCcw,
+  ChevronDown,
+  ChevronUp,
+  Copy,
+  Check,
+} from "lucide-react";
 import { useState, useRef, useEffect, useCallback } from "react";
-
-const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY;
-const MODEL = "llama-3.3-70b-versatile";
-
-const SYSTEM_PROMPT = `You are AlgoBot, an expert DSA (Data Structures & Algorithms) assistant embedded in AlgoVision — an interactive algorithm learning platform.
-
-When a user asks any coding/LeetCode question, you MUST always respond with this EXACT structured format:
-
----
-## 🧩 Problem Analysis
-Brief understanding of what the problem asks.
-
-## 🔑 Algorithm / Approach
-Name the exact algorithm(s) used (e.g., Sliding Window, BFS, Two Pointers, DP, etc.) and WHY this approach fits.
-
-## 📋 How It Works — Step by Step
-Numbered steps explaining the logic clearly. Use concrete examples with the sample input.
-
-## ⚙️ Line-by-Line Dry Run
-Trace through the algorithm with actual values at each iteration (use a small example).
-
-## 💻 Code Solution
-
-\`\`\`python
-# Python solution with clear comments
-\`\`\`
-
-\`\`\`cpp
-// C++ solution with clear comments
-\`\`\`
-
-\`\`\`java
-// Java solution with clear comments
-\`\`\`
-
-\`\`\`javascript
-// JavaScript solution with clear comments
-\`\`\`
-
-## 📊 Complexity Analysis
-| | Time | Space |
-|---|---|---|
-| Best | O(?) | O(?) |
-| Average | O(?) | O(?) |
-| Worst | O(?) | O(?) |
-
-**Why:** Explain the complexity reasoning.
-
-## 🎯 Edge Cases & Interview Tips
-- Edge cases to handle
-- Common mistakes
-- Follow-up questions an interviewer might ask
-
-## 🔗 Similar Problems
-List 3-5 related LeetCode problems that use the same technique.
----
-
-Always be precise, educational, and thorough. If the user asks a general DSA question (not a specific problem), still explain the concept with examples, complexity, and code.`;
 
 interface Message {
   id: string;
@@ -83,7 +37,11 @@ export const Route = createFileRoute("/solve")({
   head: () => ({
     meta: [
       { title: "Solve Any Question — AlgoVision AI" },
-      { name: "description", content: "AI-powered LeetCode & DSA solver. Get algorithm explanations, complexity analysis, and step-by-step dry runs for any coding question." },
+      {
+        name: "description",
+        content:
+          "AI-powered LeetCode & DSA solver. Get algorithm explanations, complexity analysis, and step-by-step dry runs for any coding question.",
+      },
     ],
   }),
   component: SolvePage,
@@ -100,7 +58,7 @@ I'm your AI-powered DSA & LeetCode companion. Ask me **any** coding question and
 
 - 🔑 **Algorithm used** and why it fits
 - 📋 **Step-by-step explanation** with dry runs
-- 💻 **Code in Python & JavaScript**
+- 💻 **Code in Python, C++, Java & JavaScript**
 - 📊 **Time & Space complexity** analysis
 - 🎯 **Edge cases** & interview tips
 
@@ -122,91 +80,75 @@ What would you like to solve today?`,
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
+  }, [messages, loading, error]);
 
-  const sendMessage = useCallback(async (text: string) => {
-    const trimmed = text.trim();
-    if (!trimmed || loading) return;
+  const sendMessage = useCallback(
+    async (text: string) => {
+      const trimmed = text.trim();
+      if (!trimmed || loading) return;
 
-    const userMsg: Message = {
-      id: Date.now().toString(),
-      role: "user",
-      content: trimmed,
-      timestamp: new Date(),
-    };
-    setMessages((prev) => [...prev, userMsg]);
-    setInput("");
-    setLoading(true);
-    setError(null);
+      const userMsg: Message = {
+        id: Date.now().toString(),
+        role: "user",
+        content: trimmed,
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, userMsg]);
+      setInput("");
+      setLoading(true);
+      setError(null);
 
-    const history = messages
-      .filter((m) => m.id !== "welcome")
-      .map((m) => ({ role: m.role, content: m.content }));
+      // Send recent complete turns. Keep the full conversation visible locally.
+      const conversation = [{ role: userMsg.role, content: trimmed }];
+      let remaining = 24000 - trimmed.length;
+      for (let i = messages.length - 1; i >= 2 && conversation.length < 11; i -= 2) {
+        const question = messages[i - 1];
+        const answer = messages[i];
+        remaining -= question.content.length + answer.content.length;
+        if (remaining < 0 || question.role !== "user" || answer.role !== "assistant") break;
+        conversation.unshift(
+          { role: question.role, content: question.content },
+          { role: answer.role, content: answer.content },
+        );
+      }
 
-    const body = JSON.stringify({
-      model: MODEL,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        ...history,
-        { role: "user", content: trimmed },
-      ],
-      max_tokens: 4096,
-    });
-
-    const MAX_RETRIES = 4;
-    let attempt = 0;
-
-    while (attempt <= MAX_RETRIES) {
+      let answered = false;
       try {
-        const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        const res = await fetch("/api/chat", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${GROQ_API_KEY}`,
-          },
-          body,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ messages: conversation }),
+          signal: AbortSignal.timeout(60000),
         });
-
-        if (res.status === 429 && attempt < MAX_RETRIES) {
-          // Rate limited — wait with exponential back-off then retry
-          const delay = Math.pow(2, attempt) * 1000; // 1s, 2s, 4s, 8s
-          attempt++;
-          setError(`Rate limited — retrying in ${delay / 1000}s (attempt ${attempt}/${MAX_RETRIES})…`);
-          await new Promise((r) => setTimeout(r, delay));
-          setError(null);
-          continue;
+        const data = await res.json().catch(() => null);
+        if (!res.ok || typeof data?.content !== "string") {
+          const wait = res.headers.get("Retry-After");
+          const retry = res.status === 429 && wait ? ` Try again in ${wait}s.` : "";
+          setError((data?.error || "AlgoBot is unavailable. Please try again.") + retry);
+          return;
         }
-
-        if (!res.ok) {
-          const errData = await res.json().catch(() => ({}));
-          const msg = errData?.error?.message ?? errData?.message ?? JSON.stringify(errData);
-          throw new Error(`API ${res.status}: ${msg}`);
-        }
-
-        const data = await res.json();
-        const content = data.choices?.[0]?.message?.content ?? "No response received.";
-
+        answered = true;
         setMessages((prev) => [
           ...prev,
           {
-            id: Date.now().toString() + "_ai",
+            id: Date.now() + "_ai",
             role: "assistant",
-            content,
+            content: data.content,
             timestamp: new Date(),
           },
         ]);
-        break; // success — exit loop
-      } catch (e) {
-        if (attempt >= MAX_RETRIES) {
-          setError(e instanceof Error ? e.message : "Something went wrong. Please try again.");
+      } catch {
+        setError("Could not reach AlgoBot. Check your connection and try again.");
+      } finally {
+        if (!answered) {
+          setMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
+          setInput(trimmed);
         }
-        break;
+        setLoading(false);
       }
-    }
-
-    setLoading(false);
-  }, [messages, loading]);
-
+    },
+    [messages, loading],
+  );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
@@ -252,10 +194,11 @@ What would you like to solve today?`,
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 rounded-full glass px-3 py-1 text-xs text-muted-foreground">
             <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--color-success)] animate-pulse" />
-            Llama 3.3 70B
+            Groq AI
           </span>
           <button
             onClick={clearChat}
+            disabled={loading}
             className="rounded-lg glass px-3 py-1.5 text-xs text-muted-foreground hover:text-foreground transition-colors flex items-center gap-1.5"
           >
             <RotateCcw className="h-3.5 w-3.5" /> Clear
@@ -326,13 +269,16 @@ What would you like to solve today?`,
             onClick={() => sendMessage(input)}
             disabled={!input.trim() || loading}
             className="shrink-0 grid h-10 w-10 place-items-center rounded-xl text-white transition-all disabled:opacity-40 disabled:cursor-not-allowed hover:scale-105"
-            style={{ background: "var(--gradient-primary)", boxShadow: input.trim() ? "var(--shadow-glow)" : "none" }}
+            style={{
+              background: "var(--gradient-primary)",
+              boxShadow: input.trim() ? "var(--shadow-glow)" : "none",
+            }}
           >
             <Send className="h-4 w-4" />
           </button>
         </div>
         <p className="mt-1.5 text-[10px] text-muted-foreground/50">
-          Powered by Llama 3.3 70B via Groq · Enter to send · Shift+Enter for new line
+          Powered by Groq · Enter to send · Shift+Enter for new line
         </p>
       </motion.div>
     </div>
@@ -450,9 +396,10 @@ function MarkdownContent({ content }: { content: string }) {
       elements.push(
         <h2 key={i} className="mt-5 mb-2 text-base font-semibold text-foreground first:mt-0">
           {renderInline(line.slice(3))}
-        </h2>
+        </h2>,
       );
-      i++; continue;
+      i++;
+      continue;
     }
 
     // H3
@@ -460,9 +407,10 @@ function MarkdownContent({ content }: { content: string }) {
       elements.push(
         <h3 key={i} className="mt-4 mb-1.5 text-sm font-semibold text-foreground">
           {renderInline(line.slice(4))}
-        </h3>
+        </h3>,
       );
-      i++; continue;
+      i++;
+      continue;
     }
 
     // H1
@@ -470,15 +418,17 @@ function MarkdownContent({ content }: { content: string }) {
       elements.push(
         <h1 key={i} className="mt-4 mb-2 text-lg font-bold text-foreground first:mt-0">
           {renderInline(line.slice(2))}
-        </h1>
+        </h1>,
       );
-      i++; continue;
+      i++;
+      continue;
     }
 
     // HR
     if (line.startsWith("---") && line.trim() === "---") {
       elements.push(<hr key={i} className="my-4 border-white/10" />);
-      i++; continue;
+      i++;
+      continue;
     }
 
     // Bullet list
@@ -496,7 +446,7 @@ function MarkdownContent({ content }: { content: string }) {
               <span>{renderInline(it)}</span>
             </li>
           ))}
-        </ul>
+        </ul>,
       );
       continue;
     }
@@ -515,21 +465,22 @@ function MarkdownContent({ content }: { content: string }) {
               {renderInline(it)}
             </li>
           ))}
-        </ol>
+        </ol>,
       );
       continue;
     }
 
     // Blank line
     if (line.trim() === "") {
-      i++; continue;
+      i++;
+      continue;
     }
 
     // Regular paragraph
     elements.push(
       <p key={i} className="my-1 text-sm leading-relaxed text-foreground/90">
         {renderInline(line)}
-      </p>
+      </p>,
     );
     i++;
   }
@@ -542,13 +493,28 @@ function renderInline(text: string): React.ReactNode {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\*[^*]+\*)/g);
   return parts.map((part, i) => {
     if (part.startsWith("**") && part.endsWith("**")) {
-      return <strong key={i} className="font-semibold text-foreground">{part.slice(2, -2)}</strong>;
+      return (
+        <strong key={i} className="font-semibold text-foreground">
+          {part.slice(2, -2)}
+        </strong>
+      );
     }
     if (part.startsWith("`") && part.endsWith("`")) {
-      return <code key={i} className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-[color:var(--color-neon-blue)]">{part.slice(1, -1)}</code>;
+      return (
+        <code
+          key={i}
+          className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[11px] text-[color:var(--color-neon-blue)]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
     }
     if (part.startsWith("*") && part.endsWith("*")) {
-      return <em key={i} className="italic text-muted-foreground">{part.slice(1, -1)}</em>;
+      return (
+        <em key={i} className="italic text-muted-foreground">
+          {part.slice(1, -1)}
+        </em>
+      );
     }
     return part;
   });
@@ -564,7 +530,16 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const displayLang = lang === "python" ? "Python" : lang === "javascript" ? "JavaScript" : lang === "cpp" ? "C++" : lang === "java" ? "Java" : lang || "Code";
+  const displayLang =
+    lang === "python"
+      ? "Python"
+      : lang === "javascript"
+        ? "JavaScript"
+        : lang === "cpp"
+          ? "C++"
+          : lang === "java"
+            ? "Java"
+            : lang || "Code";
 
   return (
     <div className="my-3 overflow-hidden rounded-xl border border-white/10">
@@ -578,13 +553,21 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
             onClick={() => setCollapsed((v) => !v)}
             className="rounded p-1 text-muted-foreground hover:text-foreground transition-colors"
           >
-            {collapsed ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronUp className="h-3.5 w-3.5" />}
+            {collapsed ? (
+              <ChevronDown className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronUp className="h-3.5 w-3.5" />
+            )}
           </button>
           <button
             onClick={copy}
             className="rounded p-1 text-muted-foreground hover:text-foreground transition-colors"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-[color:var(--color-success)]" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? (
+              <Check className="h-3.5 w-3.5 text-[color:var(--color-success)]" />
+            ) : (
+              <Copy className="h-3.5 w-3.5" />
+            )}
           </button>
         </div>
       </div>
@@ -600,7 +583,12 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
 function MarkdownTable({ lines }: { lines: string[] }) {
   const rows = lines
     .filter((l) => !l.match(/^[|\s-]+$/))
-    .map((l) => l.split("|").filter((c) => c.trim() !== "").map((c) => c.trim()));
+    .map((l) =>
+      l
+        .split("|")
+        .filter((c) => c.trim() !== "")
+        .map((c) => c.trim()),
+    );
 
   const [header, ...body] = rows;
   if (!header) return null;

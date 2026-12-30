@@ -135,7 +135,7 @@ function TheoryPage() {
           </TheorySection>
         )}
 
-        {n.recognitionClues?.length > 0 && (
+        {n.recognitionClues && n.recognitionClues.length > 0 && (
           <TheorySection icon={<Target className="h-5 w-5" />} title="How to recognise it" color="var(--color-neon-purple)" delay={0.32}>
             <p className="mb-3 text-sm text-muted-foreground">Spot these signals in a problem — this pattern is probably the right tool:</p>
             <ul className="space-y-2">
@@ -162,7 +162,7 @@ function TheoryPage() {
           </TheorySection>
         )}
 
-        {n.practiceProblems?.length > 0 && (
+        {n.practiceProblems && n.practiceProblems.length > 0 && (
           <TheorySection icon={<ExternalLink className="h-5 w-5" />} title="Practice problems" color="var(--color-success)" delay={0.38}>
             <p className="mb-3 text-sm text-muted-foreground">Curated LeetCode problems that use this pattern — solve them in order:</p>
             <ul className="space-y-2">

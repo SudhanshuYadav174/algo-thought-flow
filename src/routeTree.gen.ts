@@ -15,6 +15,7 @@ import { Route as AlgorithmsRouteImport } from './routes/algorithms'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as TheoryIndexRouteImport } from './routes/theory.index'
 import { Route as TheorySlugRouteImport } from './routes/theory.$slug'
+import { Route as ApiChatRouteImport } from './routes/api.chat'
 import { Route as AlgorithmSlugRouteImport } from './routes/algorithm.$slug'
 
 const TheoryRoute = TheoryRouteImport.update({
@@ -47,6 +48,11 @@ const TheorySlugRoute = TheorySlugRouteImport.update({
   path: '/$slug',
   getParentRoute: () => TheoryRoute,
 } as any)
+const ApiChatRoute = ApiChatRouteImport.update({
+  id: '/api/chat',
+  path: '/api/chat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AlgorithmSlugRoute = AlgorithmSlugRouteImport.update({
   id: '/algorithm/$slug',
   path: '/algorithm/$slug',
@@ -59,6 +65,7 @@ export interface FileRoutesByFullPath {
   '/solve': typeof SolveRoute
   '/theory': typeof TheoryRouteWithChildren
   '/algorithm/$slug': typeof AlgorithmSlugRoute
+  '/api/chat': typeof ApiChatRoute
   '/theory/$slug': typeof TheorySlugRoute
   '/theory/': typeof TheoryIndexRoute
 }
@@ -67,6 +74,7 @@ export interface FileRoutesByTo {
   '/algorithms': typeof AlgorithmsRoute
   '/solve': typeof SolveRoute
   '/algorithm/$slug': typeof AlgorithmSlugRoute
+  '/api/chat': typeof ApiChatRoute
   '/theory/$slug': typeof TheorySlugRoute
   '/theory': typeof TheoryIndexRoute
 }
@@ -77,6 +85,7 @@ export interface FileRoutesById {
   '/solve': typeof SolveRoute
   '/theory': typeof TheoryRouteWithChildren
   '/algorithm/$slug': typeof AlgorithmSlugRoute
+  '/api/chat': typeof ApiChatRoute
   '/theory/$slug': typeof TheorySlugRoute
   '/theory/': typeof TheoryIndexRoute
 }
@@ -88,6 +97,7 @@ export interface FileRouteTypes {
     | '/solve'
     | '/theory'
     | '/algorithm/$slug'
+    | '/api/chat'
     | '/theory/$slug'
     | '/theory/'
   fileRoutesByTo: FileRoutesByTo
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/algorithms'
     | '/solve'
     | '/algorithm/$slug'
+    | '/api/chat'
     | '/theory/$slug'
     | '/theory'
   id:
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/solve'
     | '/theory'
     | '/algorithm/$slug'
+    | '/api/chat'
     | '/theory/$slug'
     | '/theory/'
   fileRoutesById: FileRoutesById
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   SolveRoute: typeof SolveRoute
   TheoryRoute: typeof TheoryRouteWithChildren
   AlgorithmSlugRoute: typeof AlgorithmSlugRoute
+  ApiChatRoute: typeof ApiChatRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TheorySlugRouteImport
       parentRoute: typeof TheoryRoute
     }
+    '/api/chat': {
+      id: '/api/chat'
+      path: '/api/chat'
+      fullPath: '/api/chat'
+      preLoaderRoute: typeof ApiChatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/algorithm/$slug': {
       id: '/algorithm/$slug'
       path: '/algorithm/$slug'
@@ -190,6 +210,7 @@ const rootRouteChildren: RootRouteChildren = {
   SolveRoute: SolveRoute,
   TheoryRoute: TheoryRouteWithChildren,
   AlgorithmSlugRoute: AlgorithmSlugRoute,
+  ApiChatRoute: ApiChatRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
